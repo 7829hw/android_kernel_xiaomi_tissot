@@ -1,3 +1,15 @@
+/*
+ * The sdhci-msm per-CPU-group PM QoS bookkeeping (sdhci_msm_pre_req /
+ * sdhci_msm_post_req) is not serialized. Under blk-mq the group counters
+ * drift negative and the 213us cpu_dma_latency vote is never dropped,
+ * which blocks perf-core PC, L2 PC and system PC. Keep only the
+ * IRQ-affine PM QoS vote.
+ */
+&sdhc_1 {
+	/delete-property/ qcom,pm-qos-legacy-latency-us;
+};
+
 &sdhc_2 {
 	cd-gpios = <&tlmm 133 0x0>;
+	/delete-property/ qcom,pm-qos-legacy-latency-us;
 };
