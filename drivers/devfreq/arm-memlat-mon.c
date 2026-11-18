@@ -380,7 +380,7 @@ static int start_hwmon(struct memlat_hwmon *hw)
 	if (should_init_cpu_grp) {
 		ret = init_common_evs(cpu_grp, attr);
 		if (ret)
-			goto unlock_out;
+			goto err_common_evs;
 
 		INIT_DEFERRABLE_WORK(&cpu_grp->work, &memlat_monitor_work);
 	}
@@ -392,18 +392,18 @@ static int start_hwmon(struct memlat_hwmon *hw)
 			ret = set_event(&mon->miss_ev[idx], cpu,
 					mon->miss_ev_id, attr);
 			if (ret)
-				goto unlock_out;
+				goto err_mon_evs;
 
 			if (mon->access_ev_id && mon->wb_ev_id) {
 				ret = set_event(&mon->access_ev[idx], cpu,
 						mon->access_ev_id, attr);
 				if (ret)
-					goto unlock_out;
+					goto err_mon_evs;
 
 				ret = set_event(&mon->wb_ev[idx], cpu,
 						mon->wb_ev_id, attr);
 				if (ret)
-					goto unlock_out;
+					goto err_mon_evs;
 			}
 		}
 	}
@@ -414,6 +414,26 @@ static int start_hwmon(struct memlat_hwmon *hw)
 		queue_delayed_work(memlat_wq, &cpu_grp->work,
 				   msecs_to_jiffies(cpu_grp->update_ms));
 
+	goto unlock_out;
+
+err_mon_evs:
+	for_each_cpu(cpu, &mon->cpus) {
+		unsigned int idx = cpu - cpumask_first(&mon->cpus);
+
+		delete_event(&mon->miss_ev[idx]);
+		if (mon->access_ev_id && mon->wb_ev_id) {
+			delete_event(&mon->access_ev[idx]);
+			delete_event(&mon->wb_ev[idx]);
+		}
+	}
+err_common_evs:
+	/*
+	 * Undo the count taken above, otherwise a later start would skip
+	 * init_common_evs() and the group would never be monitored.
+	 */
+	cpu_grp->num_active_mons--;
+	if (should_init_cpu_grp)
+		free_common_evs(cpu_grp);
 unlock_out:
 	mutex_unlock(&cpu_grp->mons_lock);
 	kfree(attr);
