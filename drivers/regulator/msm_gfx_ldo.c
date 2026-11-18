@@ -765,12 +765,41 @@ static int msm_gfx_ldo_is_enabled(struct regulator_dev *rdev)
 	return ldo_vreg->vreg_enabled;
 }
 
+/*
+ * Needed by drivers/clk/msm get_voltage() to populate the GPU OPP table
+ * (qcom,gcc_oxili_gfx3d_clk-opp-handle). Without it no OPPs are added to
+ * kgsl-3d0, devfreq_add_device() fails and GPU DCVS is disabled.
+ *
+ * open_loop_volt[]/ceiling_volt[] only hold num_ldo_corners entries; the
+ * remaining (BHS) corners are supplied from VDD_CX, so report the highest
+ * LDO ceiling for them instead of reading past the end of the arrays.
+ */
+static int msm_gfx_ldo_list_corner_voltage(struct regulator_dev *rdev,
+		int corner)
+{
+	struct msm_gfx_ldo *ldo_vreg  = rdev_get_drvdata(rdev);
+
+	corner -= MIN_CORNER_OFFSET;
+
+	if (corner < 0 || corner >= ldo_vreg->num_corners)
+		return -EINVAL;
+
+	if (ldo_vreg->open_loop_volt && corner < ldo_vreg->num_ldo_corners)
+		return ldo_vreg->open_loop_volt[corner];
+
+	if (ldo_vreg->ceiling_volt && ldo_vreg->num_ldo_corners)
+		return ldo_vreg->ceiling_volt[ldo_vreg->num_ldo_corners - 1];
+
+	return 0;
+}
+
 static struct regulator_ops msm_gfx_ldo_corner_ops = {
 	.enable		= msm_gfx_ldo_corner_enable,
 	.disable	= msm_gfx_ldo_disable,
 	.is_enabled	= msm_gfx_ldo_is_enabled,
 	.set_voltage	= msm_gfx_ldo_set_corner,
 	.get_voltage	= msm_gfx_ldo_get_corner,
+	.list_corner_voltage	= msm_gfx_ldo_list_corner_voltage,
 };
 
 static int msm_gfx_ldo_get_bypass(struct regulator_dev *rdev,
