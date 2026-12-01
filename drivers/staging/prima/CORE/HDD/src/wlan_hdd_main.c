@@ -2769,7 +2769,7 @@ struct bcn_miss_rate_priv {
  *
  * Return: None
  */
-static void get_bcn_miss_rate_cb(VOS_STATUS status, int bcnMissRate,
+static void get_bcn_miss_rate_cb(VOS_STATUS status, tANI_S32 bcnMissRate,
 				 void *context)
 {
 	struct hdd_request *request;
@@ -6977,7 +6977,7 @@ static int hdd_driver_command(hdd_adapter_t *pAdapter,
 
            status = sme_getBcnMissRate((tHalHandle)(pHddCtx->hHal),
                                        pAdapter->sessionId,
-                                       (void *)get_bcn_miss_rate_cb,
+                                       get_bcn_miss_rate_cb,
                                        cookie);
            if( eHAL_STATUS_SUCCESS != status)
            {

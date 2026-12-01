@@ -5118,8 +5118,8 @@ typedef struct sSirChAvoidIndType
 } tSirChAvoidIndType;
 #endif /* FEATURE_WLAN_CH_AVOID */
 
-typedef void (*pGetBcnMissRateCB)( tANI_S32 bcnMissRate,
-                                   VOS_STATUS status, void *data);
+typedef void (*pGetBcnMissRateCB)(VOS_STATUS status,
+                                  tANI_S32 bcnMissRate, void *data);
 typedef void (*tSirFWStatsCallback)(VOS_STATUS status,
                     tSirFwStatsResult *fwStatsRsp, void *pContext);
 typedef void (*sir_mgmt_frame_ind_callback)(tSirSmeMgmtFrameInd *frame_ind);
