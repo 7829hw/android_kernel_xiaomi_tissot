@@ -11,8 +11,6 @@ ccflags-y += -I $(srctree)/techpack/camera-legacy/jpeg_dma
 ccflags-y += -I $(srctree)/techpack/camera-legacy/fd
 ccflags-y += -I $(srctree)/techpack/camera-legacy/common
 
-ccflags-y += $(DISABLE_CFI_CLANG) $(DISABLE_LTO_CLANG)
-
 # Use USERINCLUDE when you must reference the UAPI directories only.
 USERINCLUDE     += \
                 -I$(srctree)/techpack/camera-legacy/include/uapi \
