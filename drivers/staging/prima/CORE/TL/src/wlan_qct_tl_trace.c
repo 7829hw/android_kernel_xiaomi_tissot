@@ -74,5 +74,5 @@ void tlTraceDump(void *pMac, tpvosTraceRecord pRecord, v_U16_t recIndex)
 
 void tlTraceInit(void)
 {
-   vosTraceRegister(VOS_MODULE_ID_TL, (tpvosTraceCb)&tlTraceDump);
+   vosTraceRegister(VOS_MODULE_ID_TL, tlTraceDump);
 }

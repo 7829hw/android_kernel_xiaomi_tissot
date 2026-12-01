@@ -207,9 +207,11 @@ static tANI_U8* smeTraceGetCommandString( tANI_U32 command )
             break;
     }
 }
-static void smeTraceDump(tpAniSirGlobal pMac, tpvosTraceRecord pRecord,
+static void smeTraceDump(void *pvMac, tpvosTraceRecord pRecord,
                                                             tANI_U16 recIndex)
 {
+    tpAniSirGlobal pMac = pvMac;
+
     switch (pRecord->code) {
         case TRACE_CODE_SME_COMMAND:
             smsLog(pMac, LOG1, "%04d %012u S%d %-14s %-30s(0x%x)",
@@ -238,7 +240,7 @@ static void smeTraceDump(tpAniSirGlobal pMac, tpvosTraceRecord pRecord,
 
 void smeTraceInit(tpAniSirGlobal pMac)
 {
-    vosTraceRegister(VOS_MODULE_ID_SME, (tpvosTraceCb)&smeTraceDump);
+    vosTraceRegister(VOS_MODULE_ID_SME, smeTraceDump);
 }
 
 /**
