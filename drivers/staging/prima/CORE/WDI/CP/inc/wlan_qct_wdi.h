@@ -8599,7 +8599,7 @@ typedef void  (*WDI_IbssPeerInfoReqCb)(WDI_IbssPeerInfoRspParams *pInfoRspParams
   RETURN VALUE
     The result code associated with performing the operation
 ---------------------------------------------------------------------------*/
-typedef void (*WDI_SetBatchScanCb)(void *pData, WDI_SetBatchScanRspType *pRsp);
+typedef void (*WDI_SetBatchScanCb)(WDI_SetBatchScanRspType *pRsp, void *pData);
 
 #endif
 

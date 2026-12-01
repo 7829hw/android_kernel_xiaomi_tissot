@@ -1626,7 +1626,7 @@ WDI_ProcessSetArpStatsResp
     WDI_EventInfoType *event_data
 )
 {
-    wdi_nud_set_arp_rsp_cb nud_set_arp_rsp_callback;
+    WDI_SetARPStatsRspCb nud_set_arp_rsp_callback;
 
     WPAL_TRACE(eWLAN_MODULE_DAL_CTRL, eWLAN_PAL_TRACE_LEVEL_INFO,
                "%s: Enter ", __func__);
@@ -1643,10 +1643,11 @@ WDI_ProcessSetArpStatsResp
     }
 
     nud_set_arp_rsp_callback =
-            (wdi_nud_set_arp_rsp_cb)wdi_ctx->pfncRspCB;
+            (WDI_SetARPStatsRspCb)wdi_ctx->pfncRspCB;
 
-    nud_set_arp_rsp_callback((void *) event_data->pEventData,
-                                      wdi_ctx->pRspCBUserData);
+    nud_set_arp_rsp_callback(
+            (WDI_SetARPStatsRspParamsType *)event_data->pEventData,
+            wdi_ctx->pRspCBUserData);
 
     return WDI_STATUS_SUCCESS;
 }
@@ -1665,7 +1666,7 @@ WDI_ProcessGetArpStatsResp
     WDI_EventInfoType *event_data
 )
 {
-    wdi_nud_get_arp_rsp_cb nud_get_arp_rsp_callback;
+    WDI_GetARPStatsRspCb nud_get_arp_rsp_callback;
 
     WPAL_TRACE(eWLAN_MODULE_DAL_CTRL, eWLAN_PAL_TRACE_LEVEL_INFO,
                "%s: Enter ", __func__);
@@ -1682,9 +1683,10 @@ WDI_ProcessGetArpStatsResp
     }
 
     nud_get_arp_rsp_callback =
-        (wdi_nud_get_arp_rsp_cb)wdi_ctx->pfncRspCB;
+        (WDI_GetARPStatsRspCb)wdi_ctx->pfncRspCB;
 
-    nud_get_arp_rsp_callback((void *) event_data->pEventData,
+    nud_get_arp_rsp_callback(
+        (WDI_GetARPStatsRspParamsType *)event_data->pEventData,
         wdi_ctx->pRspCBUserData);
 
     return WDI_STATUS_SUCCESS;
