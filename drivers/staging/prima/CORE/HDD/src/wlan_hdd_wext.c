@@ -1615,12 +1615,12 @@ static int __iw_get_name(struct net_device *dev,
 
 static int iw_get_name(struct net_device *dev,
                        struct iw_request_info *info,
-                       char *wrqu, char *extra)
+                       union iwreq_data *wrqu, char *extra)
 {
     int ret;
 
     vos_ssr_protect(__func__);
-    ret = __iw_get_name(dev, info, wrqu, extra);
+    ret = __iw_get_name(dev, info, wrqu->name, extra);
     vos_ssr_unprotect(__func__);
 
     return ret;
@@ -1860,12 +1860,12 @@ static int __iw_get_freq(struct net_device *dev,
 
 static int iw_get_freq(struct net_device *dev,
                        struct iw_request_info *info,
-                       struct iw_freq *fwrq, char *extra)
+                       union iwreq_data *wrqu, char *extra)
 {
     int ret;
 
     vos_ssr_protect(__func__);
-    ret = __iw_get_freq(dev, info, fwrq, extra);
+    ret = __iw_get_freq(dev, info, &wrqu->freq, extra);
     vos_ssr_unprotect(__func__);
 
     return ret;
@@ -2587,12 +2587,12 @@ static int __iw_get_encode(struct net_device *dev,
 
 static int iw_get_encode(struct net_device *dev,
                          struct iw_request_info *info,
-                         struct iw_point *dwrq, char *extra)
+                         union iwreq_data *wrqu, char *extra)
 {
     int ret;
 
     vos_ssr_protect(__func__);
-    ret = __iw_get_encode(dev, info, dwrq, extra);
+    ret = __iw_get_encode(dev, info, &wrqu->encoding, extra);
     vos_ssr_unprotect(__func__);
 
     return ret;
@@ -4697,12 +4697,12 @@ static int __iw_get_encodeext(struct net_device *dev,
 
 static int iw_get_encodeext(struct net_device *dev,
                struct iw_request_info *info,
-               struct iw_point *dwrq,
+               union iwreq_data *wrqu,
                char *extra)
 {
     int ret;
     vos_ssr_protect(__func__);
-    ret = __iw_get_encodeext(dev, info, dwrq, extra);
+    ret = __iw_get_encodeext(dev, info, &wrqu->encoding, extra);
     vos_ssr_unprotect(__func__);
 
     return ret;

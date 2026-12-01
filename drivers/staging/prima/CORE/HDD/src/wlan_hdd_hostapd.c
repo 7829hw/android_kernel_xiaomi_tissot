@@ -4617,12 +4617,12 @@ static int __iw_get_ap_freq(struct net_device *dev,
 
 static int iw_get_ap_freq(struct net_device *dev,
                           struct iw_request_info *info,
-                          struct iw_freq *fwrq, char *extra)
+                          union iwreq_data *wrqu, char *extra)
 {
    int ret;
 
    vos_ssr_protect(__func__);
-   ret = __iw_get_ap_freq(dev, info, fwrq, extra);
+   ret = __iw_get_ap_freq(dev, info, &wrqu->freq, extra);
    vos_ssr_unprotect(__func__);
 
    return ret;
