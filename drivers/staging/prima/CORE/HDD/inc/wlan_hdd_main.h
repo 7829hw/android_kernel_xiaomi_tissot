@@ -1658,6 +1658,9 @@ struct hdd_context_s
    /* Track whether Mcast/Bcast Filter is enabled.*/
    v_BOOL_t hdd_mcastbcast_filter_set;
 
+	/* Multicast reception requested by the host ("RXFILTER-ADD 2") */
+	bool rx_mcast_allowed;
+
    /* Track whether ignore DTIM is enabled*/
    v_BOOL_t hdd_ignore_dtim_enabled;
    v_U32_t hdd_actual_ignore_DTIM_value;

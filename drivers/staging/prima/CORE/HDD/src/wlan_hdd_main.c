@@ -4119,6 +4119,11 @@ static int hdd_driver_command(hdd_adapter_t *pAdapter,
    /* Make sure the command is NUL-terminated */
    command[priv_data.total_len] = '\0';
 
+	if (!strncasecmp(command, "RXFILTER-", 9)) {
+		ret = hdd_rxfilter_command(pHddCtx, command);
+		goto exit;
+	}
+
    /* at one time the following block of code was conditional. braces
     * have been retained to avoid re-indenting the legacy code
     */

@@ -933,6 +933,9 @@ void hdd_conf_ns_offload(hdd_adapter_t *pAdapter, int fenable)
                                   SIR_OFFLOAD_NS_AND_MCAST_FILTER_ENABLE,
                                   SIR_OFFLOAD_ENABLE);
 #endif
+			/* Keep multicast flowing while the host asks for it */
+			if (pHddCtx->rx_mcast_allowed)
+				offLoadRequest.enableOrDisable = SIR_OFFLOAD_ENABLE;
                     hddLog(VOS_TRACE_LEVEL_INFO,
                         FL("offload: NS filter programmed %d"),
                         offLoadRequest.enableOrDisable);
@@ -1613,6 +1616,88 @@ static void hdd_conf_resume_ind(hdd_adapter_t *pAdapter)
      */
     wlan_hdd_set_mc_addr_list(pAdapter, FALSE);
 #endif
+}
+
+/**
+ * hdd_set_rx_mcast_allowed() - follow the host's multicast reception request
+ * @pHddCtx: HDD context
+ * @allowed: true to let multicast through during suspend
+ *
+ * The NS offload set up at suspend can carry a filter that drops all other
+ * multicast. When already suspended, program the NS offload again so that a
+ * change takes effect without waiting for the next suspend.
+ */
+static void hdd_set_rx_mcast_allowed(hdd_context_t *pHddCtx, bool allowed)
+{
+#ifdef WLAN_NS_OFFLOAD
+	hdd_adapter_list_node_t *pAdapterNode = NULL, *pNext = NULL;
+	hdd_adapter_t *pAdapter;
+	VOS_STATUS status;
+#endif
+
+	if (pHddCtx->rx_mcast_allowed == allowed)
+		return;
+
+	pHddCtx->rx_mcast_allowed = allowed;
+	hddLog(VOS_TRACE_LEVEL_INFO, FL("multicast rx %s, suspended %d"),
+	       allowed ? "allowed" : "filtered", pHddCtx->hdd_wlan_suspended);
+
+#ifdef WLAN_NS_OFFLOAD
+	if (!pHddCtx->hdd_wlan_suspended || !pHddCtx->cfg_ini->fhostNSOffload)
+		return;
+
+	status = hdd_get_front_adapter(pHddCtx, &pAdapterNode);
+	while (pAdapterNode && status == VOS_STATUS_SUCCESS) {
+		pAdapter = pAdapterNode->pAdapter;
+		/* Same adapters as hdd_conf_hostoffload() at suspend */
+		if (pAdapter->device_mode == WLAN_HDD_INFRA_STATION &&
+		    WLAN_HDD_GET_STATION_CTX_PTR(pAdapter)->conn_info.connState ==
+		    eConnectionState_Associated) {
+			hdd_conf_ns_offload(pAdapter, FALSE);
+			hdd_conf_ns_offload(pAdapter, TRUE);
+		}
+		status = hdd_get_next_adapter(pHddCtx, pAdapterNode, &pNext);
+		pAdapterNode = pNext;
+	}
+#endif
+}
+
+/**
+ * hdd_rxfilter_command() - handle the Android RXFILTER-* driver commands
+ * @pHddCtx: HDD context
+ * @command: NUL-terminated driver command
+ *
+ * wpa_supplicant sends "RXFILTER-ADD 2" while a WifiManager.MulticastLock is
+ * held and "RXFILTER-REMOVE 2" once it is released. Android keeps type 3
+ * (IPv6) added at all times and the firmware filter cannot tell IPv4 from
+ * IPv6, so only type 2 is followed. RXFILTER-START/STOP need no action.
+ *
+ * Return: 0 on success, negative errno for a malformed command.
+ */
+int hdd_rxfilter_command(hdd_context_t *pHddCtx, const char *command)
+{
+	bool add;
+	u8 type;
+	int ret;
+
+	if (!strncasecmp(command, "RXFILTER-ADD ", 13))
+		add = true;
+	else if (!strncasecmp(command, "RXFILTER-REMOVE ", 16))
+		add = false;
+	else if (!strcasecmp(command, "RXFILTER-START") ||
+		 !strcasecmp(command, "RXFILTER-STOP"))
+		return 0;
+	else
+		return -EINVAL;
+
+	ret = kstrtou8(strchr(command, ' ') + 1, 10, &type);
+	if (ret)
+		return ret;
+
+	if (type == 2)
+		hdd_set_rx_mcast_allowed(pHddCtx, add);
+
+	return 0;
 }
 
 //Suspend routine registered with Android OS
