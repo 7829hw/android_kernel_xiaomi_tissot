@@ -408,6 +408,600 @@ static __always_inline bool atomic64_add_negative(s64 i, atomic64_t *v)
 }
 #endif
 
+/*
+ * Ordering variants. The arch provides arch_*_{relaxed,acquire,release};
+ * without wrappers for them <linux/atomic.h> would fall back to the fully
+ * ordered operations.
+ */
+#ifdef arch_atomic_add_return_relaxed
+#define atomic_add_return_relaxed atomic_add_return_relaxed
+static __always_inline int atomic_add_return_relaxed(int i, atomic_t *v)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic_add_return_relaxed(i, v);
+}
+#endif
+
+#ifdef arch_atomic_add_return_acquire
+#define atomic_add_return_acquire atomic_add_return_acquire
+static __always_inline int atomic_add_return_acquire(int i, atomic_t *v)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic_add_return_acquire(i, v);
+}
+#endif
+
+#ifdef arch_atomic_add_return_release
+#define atomic_add_return_release atomic_add_return_release
+static __always_inline int atomic_add_return_release(int i, atomic_t *v)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic_add_return_release(i, v);
+}
+#endif
+
+#ifdef arch_atomic_sub_return_relaxed
+#define atomic_sub_return_relaxed atomic_sub_return_relaxed
+static __always_inline int atomic_sub_return_relaxed(int i, atomic_t *v)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic_sub_return_relaxed(i, v);
+}
+#endif
+
+#ifdef arch_atomic_sub_return_acquire
+#define atomic_sub_return_acquire atomic_sub_return_acquire
+static __always_inline int atomic_sub_return_acquire(int i, atomic_t *v)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic_sub_return_acquire(i, v);
+}
+#endif
+
+#ifdef arch_atomic_sub_return_release
+#define atomic_sub_return_release atomic_sub_return_release
+static __always_inline int atomic_sub_return_release(int i, atomic_t *v)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic_sub_return_release(i, v);
+}
+#endif
+
+#ifdef arch_atomic_fetch_add_relaxed
+#define atomic_fetch_add_relaxed atomic_fetch_add_relaxed
+static __always_inline int atomic_fetch_add_relaxed(int i, atomic_t *v)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic_fetch_add_relaxed(i, v);
+}
+#endif
+
+#ifdef arch_atomic_fetch_add_acquire
+#define atomic_fetch_add_acquire atomic_fetch_add_acquire
+static __always_inline int atomic_fetch_add_acquire(int i, atomic_t *v)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic_fetch_add_acquire(i, v);
+}
+#endif
+
+#ifdef arch_atomic_fetch_add_release
+#define atomic_fetch_add_release atomic_fetch_add_release
+static __always_inline int atomic_fetch_add_release(int i, atomic_t *v)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic_fetch_add_release(i, v);
+}
+#endif
+
+#ifdef arch_atomic_fetch_sub_relaxed
+#define atomic_fetch_sub_relaxed atomic_fetch_sub_relaxed
+static __always_inline int atomic_fetch_sub_relaxed(int i, atomic_t *v)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic_fetch_sub_relaxed(i, v);
+}
+#endif
+
+#ifdef arch_atomic_fetch_sub_acquire
+#define atomic_fetch_sub_acquire atomic_fetch_sub_acquire
+static __always_inline int atomic_fetch_sub_acquire(int i, atomic_t *v)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic_fetch_sub_acquire(i, v);
+}
+#endif
+
+#ifdef arch_atomic_fetch_sub_release
+#define atomic_fetch_sub_release atomic_fetch_sub_release
+static __always_inline int atomic_fetch_sub_release(int i, atomic_t *v)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic_fetch_sub_release(i, v);
+}
+#endif
+
+#ifdef arch_atomic_fetch_and_relaxed
+#define atomic_fetch_and_relaxed atomic_fetch_and_relaxed
+static __always_inline int atomic_fetch_and_relaxed(int i, atomic_t *v)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic_fetch_and_relaxed(i, v);
+}
+#endif
+
+#ifdef arch_atomic_fetch_and_acquire
+#define atomic_fetch_and_acquire atomic_fetch_and_acquire
+static __always_inline int atomic_fetch_and_acquire(int i, atomic_t *v)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic_fetch_and_acquire(i, v);
+}
+#endif
+
+#ifdef arch_atomic_fetch_and_release
+#define atomic_fetch_and_release atomic_fetch_and_release
+static __always_inline int atomic_fetch_and_release(int i, atomic_t *v)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic_fetch_and_release(i, v);
+}
+#endif
+
+#ifdef arch_atomic_fetch_or_relaxed
+#define atomic_fetch_or_relaxed atomic_fetch_or_relaxed
+static __always_inline int atomic_fetch_or_relaxed(int i, atomic_t *v)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic_fetch_or_relaxed(i, v);
+}
+#endif
+
+#ifdef arch_atomic_fetch_or_acquire
+#define atomic_fetch_or_acquire atomic_fetch_or_acquire
+static __always_inline int atomic_fetch_or_acquire(int i, atomic_t *v)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic_fetch_or_acquire(i, v);
+}
+#endif
+
+#ifdef arch_atomic_fetch_or_release
+#define atomic_fetch_or_release atomic_fetch_or_release
+static __always_inline int atomic_fetch_or_release(int i, atomic_t *v)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic_fetch_or_release(i, v);
+}
+#endif
+
+#ifdef arch_atomic_fetch_xor_relaxed
+#define atomic_fetch_xor_relaxed atomic_fetch_xor_relaxed
+static __always_inline int atomic_fetch_xor_relaxed(int i, atomic_t *v)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic_fetch_xor_relaxed(i, v);
+}
+#endif
+
+#ifdef arch_atomic_fetch_xor_acquire
+#define atomic_fetch_xor_acquire atomic_fetch_xor_acquire
+static __always_inline int atomic_fetch_xor_acquire(int i, atomic_t *v)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic_fetch_xor_acquire(i, v);
+}
+#endif
+
+#ifdef arch_atomic_fetch_xor_release
+#define atomic_fetch_xor_release atomic_fetch_xor_release
+static __always_inline int atomic_fetch_xor_release(int i, atomic_t *v)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic_fetch_xor_release(i, v);
+}
+#endif
+
+#ifdef arch_atomic_xchg_relaxed
+#define atomic_xchg_relaxed atomic_xchg_relaxed
+static __always_inline int atomic_xchg_relaxed(atomic_t *v, int i)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic_xchg_relaxed(v, i);
+}
+#endif
+
+#ifdef arch_atomic_xchg_acquire
+#define atomic_xchg_acquire atomic_xchg_acquire
+static __always_inline int atomic_xchg_acquire(atomic_t *v, int i)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic_xchg_acquire(v, i);
+}
+#endif
+
+#ifdef arch_atomic_xchg_release
+#define atomic_xchg_release atomic_xchg_release
+static __always_inline int atomic_xchg_release(atomic_t *v, int i)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic_xchg_release(v, i);
+}
+#endif
+
+#ifdef arch_atomic_cmpxchg_relaxed
+#define atomic_cmpxchg_relaxed atomic_cmpxchg_relaxed
+static __always_inline int atomic_cmpxchg_relaxed(atomic_t *v, int old, int new)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic_cmpxchg_relaxed(v, old, new);
+}
+#endif
+
+#ifdef arch_atomic_cmpxchg_acquire
+#define atomic_cmpxchg_acquire atomic_cmpxchg_acquire
+static __always_inline int atomic_cmpxchg_acquire(atomic_t *v, int old, int new)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic_cmpxchg_acquire(v, old, new);
+}
+#endif
+
+#ifdef arch_atomic_cmpxchg_release
+#define atomic_cmpxchg_release atomic_cmpxchg_release
+static __always_inline int atomic_cmpxchg_release(atomic_t *v, int old, int new)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic_cmpxchg_release(v, old, new);
+}
+#endif
+
+/* The fully ordered operations above are provided by the arch. */
+#define atomic_add_return atomic_add_return
+#define atomic_sub_return atomic_sub_return
+#define atomic_fetch_add atomic_fetch_add
+#define atomic_fetch_sub atomic_fetch_sub
+#define atomic_fetch_and atomic_fetch_and
+#define atomic_fetch_or atomic_fetch_or
+#define atomic_fetch_xor atomic_fetch_xor
+#define atomic_xchg atomic_xchg
+#define atomic_cmpxchg atomic_cmpxchg
+
+#ifdef arch_atomic64_add_return_relaxed
+#define atomic64_add_return_relaxed atomic64_add_return_relaxed
+static __always_inline s64 atomic64_add_return_relaxed(s64 i, atomic64_t *v)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic64_add_return_relaxed(i, v);
+}
+#endif
+
+#ifdef arch_atomic64_add_return_acquire
+#define atomic64_add_return_acquire atomic64_add_return_acquire
+static __always_inline s64 atomic64_add_return_acquire(s64 i, atomic64_t *v)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic64_add_return_acquire(i, v);
+}
+#endif
+
+#ifdef arch_atomic64_add_return_release
+#define atomic64_add_return_release atomic64_add_return_release
+static __always_inline s64 atomic64_add_return_release(s64 i, atomic64_t *v)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic64_add_return_release(i, v);
+}
+#endif
+
+#ifdef arch_atomic64_sub_return_relaxed
+#define atomic64_sub_return_relaxed atomic64_sub_return_relaxed
+static __always_inline s64 atomic64_sub_return_relaxed(s64 i, atomic64_t *v)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic64_sub_return_relaxed(i, v);
+}
+#endif
+
+#ifdef arch_atomic64_sub_return_acquire
+#define atomic64_sub_return_acquire atomic64_sub_return_acquire
+static __always_inline s64 atomic64_sub_return_acquire(s64 i, atomic64_t *v)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic64_sub_return_acquire(i, v);
+}
+#endif
+
+#ifdef arch_atomic64_sub_return_release
+#define atomic64_sub_return_release atomic64_sub_return_release
+static __always_inline s64 atomic64_sub_return_release(s64 i, atomic64_t *v)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic64_sub_return_release(i, v);
+}
+#endif
+
+#ifdef arch_atomic64_fetch_add_relaxed
+#define atomic64_fetch_add_relaxed atomic64_fetch_add_relaxed
+static __always_inline s64 atomic64_fetch_add_relaxed(s64 i, atomic64_t *v)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic64_fetch_add_relaxed(i, v);
+}
+#endif
+
+#ifdef arch_atomic64_fetch_add_acquire
+#define atomic64_fetch_add_acquire atomic64_fetch_add_acquire
+static __always_inline s64 atomic64_fetch_add_acquire(s64 i, atomic64_t *v)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic64_fetch_add_acquire(i, v);
+}
+#endif
+
+#ifdef arch_atomic64_fetch_add_release
+#define atomic64_fetch_add_release atomic64_fetch_add_release
+static __always_inline s64 atomic64_fetch_add_release(s64 i, atomic64_t *v)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic64_fetch_add_release(i, v);
+}
+#endif
+
+#ifdef arch_atomic64_fetch_sub_relaxed
+#define atomic64_fetch_sub_relaxed atomic64_fetch_sub_relaxed
+static __always_inline s64 atomic64_fetch_sub_relaxed(s64 i, atomic64_t *v)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic64_fetch_sub_relaxed(i, v);
+}
+#endif
+
+#ifdef arch_atomic64_fetch_sub_acquire
+#define atomic64_fetch_sub_acquire atomic64_fetch_sub_acquire
+static __always_inline s64 atomic64_fetch_sub_acquire(s64 i, atomic64_t *v)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic64_fetch_sub_acquire(i, v);
+}
+#endif
+
+#ifdef arch_atomic64_fetch_sub_release
+#define atomic64_fetch_sub_release atomic64_fetch_sub_release
+static __always_inline s64 atomic64_fetch_sub_release(s64 i, atomic64_t *v)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic64_fetch_sub_release(i, v);
+}
+#endif
+
+#ifdef arch_atomic64_fetch_and_relaxed
+#define atomic64_fetch_and_relaxed atomic64_fetch_and_relaxed
+static __always_inline s64 atomic64_fetch_and_relaxed(s64 i, atomic64_t *v)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic64_fetch_and_relaxed(i, v);
+}
+#endif
+
+#ifdef arch_atomic64_fetch_and_acquire
+#define atomic64_fetch_and_acquire atomic64_fetch_and_acquire
+static __always_inline s64 atomic64_fetch_and_acquire(s64 i, atomic64_t *v)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic64_fetch_and_acquire(i, v);
+}
+#endif
+
+#ifdef arch_atomic64_fetch_and_release
+#define atomic64_fetch_and_release atomic64_fetch_and_release
+static __always_inline s64 atomic64_fetch_and_release(s64 i, atomic64_t *v)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic64_fetch_and_release(i, v);
+}
+#endif
+
+#ifdef arch_atomic64_fetch_or_relaxed
+#define atomic64_fetch_or_relaxed atomic64_fetch_or_relaxed
+static __always_inline s64 atomic64_fetch_or_relaxed(s64 i, atomic64_t *v)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic64_fetch_or_relaxed(i, v);
+}
+#endif
+
+#ifdef arch_atomic64_fetch_or_acquire
+#define atomic64_fetch_or_acquire atomic64_fetch_or_acquire
+static __always_inline s64 atomic64_fetch_or_acquire(s64 i, atomic64_t *v)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic64_fetch_or_acquire(i, v);
+}
+#endif
+
+#ifdef arch_atomic64_fetch_or_release
+#define atomic64_fetch_or_release atomic64_fetch_or_release
+static __always_inline s64 atomic64_fetch_or_release(s64 i, atomic64_t *v)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic64_fetch_or_release(i, v);
+}
+#endif
+
+#ifdef arch_atomic64_fetch_xor_relaxed
+#define atomic64_fetch_xor_relaxed atomic64_fetch_xor_relaxed
+static __always_inline s64 atomic64_fetch_xor_relaxed(s64 i, atomic64_t *v)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic64_fetch_xor_relaxed(i, v);
+}
+#endif
+
+#ifdef arch_atomic64_fetch_xor_acquire
+#define atomic64_fetch_xor_acquire atomic64_fetch_xor_acquire
+static __always_inline s64 atomic64_fetch_xor_acquire(s64 i, atomic64_t *v)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic64_fetch_xor_acquire(i, v);
+}
+#endif
+
+#ifdef arch_atomic64_fetch_xor_release
+#define atomic64_fetch_xor_release atomic64_fetch_xor_release
+static __always_inline s64 atomic64_fetch_xor_release(s64 i, atomic64_t *v)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic64_fetch_xor_release(i, v);
+}
+#endif
+
+#ifdef arch_atomic64_xchg_relaxed
+#define atomic64_xchg_relaxed atomic64_xchg_relaxed
+static __always_inline s64 atomic64_xchg_relaxed(atomic64_t *v, s64 i)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic64_xchg_relaxed(v, i);
+}
+#endif
+
+#ifdef arch_atomic64_xchg_acquire
+#define atomic64_xchg_acquire atomic64_xchg_acquire
+static __always_inline s64 atomic64_xchg_acquire(atomic64_t *v, s64 i)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic64_xchg_acquire(v, i);
+}
+#endif
+
+#ifdef arch_atomic64_xchg_release
+#define atomic64_xchg_release atomic64_xchg_release
+static __always_inline s64 atomic64_xchg_release(atomic64_t *v, s64 i)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic64_xchg_release(v, i);
+}
+#endif
+
+#ifdef arch_atomic64_cmpxchg_relaxed
+#define atomic64_cmpxchg_relaxed atomic64_cmpxchg_relaxed
+static __always_inline s64 atomic64_cmpxchg_relaxed(atomic64_t *v, s64 old, s64 new)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic64_cmpxchg_relaxed(v, old, new);
+}
+#endif
+
+#ifdef arch_atomic64_cmpxchg_acquire
+#define atomic64_cmpxchg_acquire atomic64_cmpxchg_acquire
+static __always_inline s64 atomic64_cmpxchg_acquire(atomic64_t *v, s64 old, s64 new)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic64_cmpxchg_acquire(v, old, new);
+}
+#endif
+
+#ifdef arch_atomic64_cmpxchg_release
+#define atomic64_cmpxchg_release atomic64_cmpxchg_release
+static __always_inline s64 atomic64_cmpxchg_release(atomic64_t *v, s64 old, s64 new)
+{
+	kasan_check_write(v, sizeof(*v));
+	return arch_atomic64_cmpxchg_release(v, old, new);
+}
+#endif
+
+/* The fully ordered operations above are provided by the arch. */
+#define atomic64_add_return atomic64_add_return
+#define atomic64_sub_return atomic64_sub_return
+#define atomic64_fetch_add atomic64_fetch_add
+#define atomic64_fetch_sub atomic64_fetch_sub
+#define atomic64_fetch_and atomic64_fetch_and
+#define atomic64_fetch_or atomic64_fetch_or
+#define atomic64_fetch_xor atomic64_fetch_xor
+#define atomic64_xchg atomic64_xchg
+#define atomic64_cmpxchg atomic64_cmpxchg
+
+#ifdef arch_xchg_relaxed
+#define xchg_relaxed(ptr, new)	\
+({	\
+	typeof(ptr) __ai_ptr = (ptr);	\
+	kasan_check_write(__ai_ptr, sizeof(*__ai_ptr));	\
+	arch_xchg_relaxed(__ai_ptr, (new));	\
+})
+#endif
+
+#ifdef arch_xchg_acquire
+#define xchg_acquire(ptr, new)	\
+({	\
+	typeof(ptr) __ai_ptr = (ptr);	\
+	kasan_check_write(__ai_ptr, sizeof(*__ai_ptr));	\
+	arch_xchg_acquire(__ai_ptr, (new));	\
+})
+#endif
+
+#ifdef arch_xchg_release
+#define xchg_release(ptr, new)	\
+({	\
+	typeof(ptr) __ai_ptr = (ptr);	\
+	kasan_check_write(__ai_ptr, sizeof(*__ai_ptr));	\
+	arch_xchg_release(__ai_ptr, (new));	\
+})
+#endif
+
+#ifdef arch_cmpxchg_relaxed
+#define cmpxchg_relaxed(ptr, old, new)	\
+({	\
+	typeof(ptr) __ai_ptr = (ptr);	\
+	kasan_check_write(__ai_ptr, sizeof(*__ai_ptr));	\
+	arch_cmpxchg_relaxed(__ai_ptr, (old), (new));	\
+})
+#endif
+
+#ifdef arch_cmpxchg_acquire
+#define cmpxchg_acquire(ptr, old, new)	\
+({	\
+	typeof(ptr) __ai_ptr = (ptr);	\
+	kasan_check_write(__ai_ptr, sizeof(*__ai_ptr));	\
+	arch_cmpxchg_acquire(__ai_ptr, (old), (new));	\
+})
+#endif
+
+#ifdef arch_cmpxchg_release
+#define cmpxchg_release(ptr, old, new)	\
+({	\
+	typeof(ptr) __ai_ptr = (ptr);	\
+	kasan_check_write(__ai_ptr, sizeof(*__ai_ptr));	\
+	arch_cmpxchg_release(__ai_ptr, (old), (new));	\
+})
+#endif
+
+#ifdef arch_cmpxchg64_relaxed
+#define cmpxchg64_relaxed(ptr, old, new)	\
+({	\
+	typeof(ptr) __ai_ptr = (ptr);	\
+	kasan_check_write(__ai_ptr, sizeof(*__ai_ptr));	\
+	arch_cmpxchg64_relaxed(__ai_ptr, (old), (new));	\
+})
+#endif
+
+#ifdef arch_cmpxchg64_acquire
+#define cmpxchg64_acquire(ptr, old, new)	\
+({	\
+	typeof(ptr) __ai_ptr = (ptr);	\
+	kasan_check_write(__ai_ptr, sizeof(*__ai_ptr));	\
+	arch_cmpxchg64_acquire(__ai_ptr, (old), (new));	\
+})
+#endif
+
+#ifdef arch_cmpxchg64_release
+#define cmpxchg64_release(ptr, old, new)	\
+({	\
+	typeof(ptr) __ai_ptr = (ptr);	\
+	kasan_check_write(__ai_ptr, sizeof(*__ai_ptr));	\
+	arch_cmpxchg64_release(__ai_ptr, (old), (new));	\
+})
+#endif
+
 #define xchg(ptr, new)							\
 ({									\
 	typeof(ptr) __ai_ptr = (ptr);					\
