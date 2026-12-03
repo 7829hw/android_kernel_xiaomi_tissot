@@ -9484,6 +9484,7 @@ static hdd_adapter_t* hdd_alloc_station_adapter( hdd_context_t *pHddCtx, tSirMac
       pAdapter->pHddCtx = pHddCtx;
       pAdapter->magic = WLAN_HDD_ADAPTER_MAGIC;
       spin_lock_init(&pAdapter->lock_for_active_session);
+      hdd_btm_hold_init(pAdapter);
 
 #ifdef FEATURE_WLAN_BATCH_SCAN
       pAdapter->pBatchScanRsp = NULL;
@@ -9856,6 +9857,8 @@ void hdd_cleanup_adapter( hdd_context_t *pHddCtx, hdd_adapter_t *pAdapter, tANI_
    }
 
    pWlanDev = pAdapter->dev;
+
+   hdd_btm_hold_flush(pAdapter, true);
 
 #ifdef FEATURE_WLAN_BATCH_SCAN
    if ((pAdapter->device_mode == WLAN_HDD_INFRA_STATION)
@@ -10887,6 +10890,8 @@ VOS_STATUS hdd_stop_adapter( hdd_context_t *pHddCtx, hdd_adapter_t *pAdapter,
       case WLAN_HDD_P2P_DEVICE:
       {
          hdd_station_ctx_t *pstation = WLAN_HDD_GET_STATION_CTX_PTR(pAdapter);
+
+         hdd_btm_hold_flush(pAdapter, true);
 #ifdef FEATURE_WLAN_TDLS
          mutex_lock(&pHddCtx->tdls_lock);
          wlan_hdd_tdls_exit(pAdapter, TRUE);

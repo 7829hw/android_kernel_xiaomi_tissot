@@ -2659,6 +2659,15 @@ This feature requires the dependent cfg.ini "gRoamPrefer5GHz" set to 1 */
 #define CFG_INITIAL_SCAN_SKIP_DFS_CH_MIN       (0)
 #define CFG_INITIAL_SCAN_SKIP_DFS_CH_MAX       (1)
 
+/*
+ * Hold back 802.11v BSS Transition Management requests for this many
+ * milliseconds after an association completes. 0 disables the hold.
+ */
+#define CFG_BTM_HOLD_AFTER_ASSOC_NAME          "gBtmHoldAfterAssocMs"
+#define CFG_BTM_HOLD_AFTER_ASSOC_DEFAULT       (0)
+#define CFG_BTM_HOLD_AFTER_ASSOC_MIN           (0)
+#define CFG_BTM_HOLD_AFTER_ASSOC_MAX           (30000)
+
 #define CFG_BTC_FATAL_HID_NSNIFF_BLK_GUIDANCE_NAME           "btcFatalHidnSniffBlkGuidance"
 #define CFG_BTC_FATAL_HID_NSNIFF_BLK_GUIDANCE_MIN            ( 0 )
 #define CFG_BTC_FATAL_HID_NSNIFF_BLK_GUIDANCE_MAX            ( 2 )
@@ -3821,6 +3830,7 @@ typedef struct
 #endif
    v_BOOL_t                    ignorePeerErpInfo;
    v_BOOL_t                    initialScanSkipDFSCh;
+   v_U32_t                     btmHoldAfterAssocMs;
    v_U32_t                     cfgBtcFatalHidnSniffBlkGuidance;
    v_U32_t                     cfgBtcCriticalHidnSniffBlkGuidance;
    v_U32_t                     cfgBtcA2dpTxQueueThold;

@@ -5600,6 +5600,7 @@ hdd_adapter_t* hdd_wlan_create_ap_dev( hdd_context_t *pHddCtx, tSirMacAddr macAd
         pHostapdAdapter->dev = pWlanHostapdDev;
         pHostapdAdapter->pHddCtx = pHddCtx;
         pHostapdAdapter->magic = WLAN_HDD_ADAPTER_MAGIC;
+        hdd_btm_hold_init(pHostapdAdapter);
 
         //Get the Global VOSS context.
         pVosContext = vos_get_global_context(VOS_MODULE_ID_SYS, NULL);

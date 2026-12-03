@@ -1401,6 +1401,17 @@ struct hdd_adapter_s
 #endif
     bool con_status;
     bool dad;
+
+	/* 802.11v BTM request held back right after association */
+	spinlock_t btm_hold_lock;
+	struct delayed_work btm_hold_work;
+	bool btm_hold_armed;
+	unsigned long btm_hold_until;
+	u8 *btm_hold_frame;
+	u32 btm_hold_len;
+	u16 btm_hold_freq;
+	s8 btm_hold_rssi;
+	u32 btm_hold_flags;
 };
 
 #define WLAN_HDD_GET_STATION_CTX_PTR(pAdapter) (&(pAdapter)->sessionCtx.station)

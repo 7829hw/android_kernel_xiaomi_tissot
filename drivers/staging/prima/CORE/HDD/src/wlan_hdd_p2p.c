@@ -46,6 +46,7 @@
 #include <linux/netdevice.h>
 #include <linux/skbuff.h>
 #include <linux/etherdevice.h>
+#include <asm/unaligned.h>
 #include <net/ieee80211_radiotap.h>
 #ifdef FEATURE_WLAN_TDLS
 #include "wlan_hdd_tdls.h"
@@ -2753,6 +2754,162 @@ wlan_hdd_cfg80211_convert_rxmgmt_flags(enum rxmgmt_flags flag,
     return ret;
 }
 
+/* Offsets into a received BSS Transition Management Request frame */
+#define WLAN_HDD_80211_FRM_BSSID_OFFSET         16
+#define WLAN_HDD_BTM_REQ_MODE_OFFSET            (WLAN_HDD_PUBLIC_ACTION_FRAME_OFFSET + 3)
+/* Disassociation Imminent, BSS Termination Included, ESS Disassoc Imminent */
+#define WLAN_HDD_BTM_REQ_MODE_LEAVING           (BIT(2) | BIT(3) | BIT(4))
+/* Little endian, in TBTTs */
+#define WLAN_HDD_BTM_DISASSOC_TIMER_OFFSET      (WLAN_HDD_BTM_REQ_MODE_OFFSET + 1)
+
+static void hdd_btm_hold_work(struct work_struct *work)
+{
+	hdd_adapter_t *pAdapter = container_of(to_delayed_work(work),
+					       hdd_adapter_t, btm_hold_work);
+	hdd_station_ctx_t *pHddStaCtx = WLAN_HDD_GET_STATION_CTX_PTR(pAdapter);
+	u8 *frame;
+	u32 len, flags;
+	u16 freq;
+	s8 rssi;
+
+	spin_lock_bh(&pAdapter->btm_hold_lock);
+	frame = pAdapter->btm_hold_frame;
+	len = pAdapter->btm_hold_len;
+	freq = pAdapter->btm_hold_freq;
+	rssi = pAdapter->btm_hold_rssi;
+	flags = pAdapter->btm_hold_flags;
+	pAdapter->btm_hold_frame = NULL;
+	spin_unlock_bh(&pAdapter->btm_hold_lock);
+
+	if (!frame)
+		return;
+
+	/* Drop the request if the link it was sent on is gone */
+	if (eConnectionState_Associated == pHddStaCtx->conn_info.connState &&
+	    !memcmp(&frame[WLAN_HDD_80211_FRM_BSSID_OFFSET],
+		    pHddStaCtx->conn_info.bssId, ETH_ALEN)) {
+		hddLog(VOS_TRACE_LEVEL_INFO, FL("Indicate held BTM request"));
+		cfg80211_rx_mgmt(pAdapter->dev->ieee80211_ptr, freq, rssi * 100,
+				 frame, len, flags);
+	}
+
+	kfree(frame);
+}
+
+/**
+ * hdd_btm_hold_init() - set up the BSS Transition Management request hold
+ * @pAdapter: HDD adapter
+ */
+void hdd_btm_hold_init(hdd_adapter_t *pAdapter)
+{
+	spin_lock_init(&pAdapter->btm_hold_lock);
+	INIT_DELAYED_WORK(&pAdapter->btm_hold_work, hdd_btm_hold_work);
+}
+
+/**
+ * hdd_btm_hold_arm() - start holding BTM requests after an association
+ * @pAdapter: HDD adapter
+ *
+ * An AP that steers clients between bands may send a BSS Transition
+ * Management request right after the association. wpa_supplicant then
+ * reassociates and marks the interface dormant while the rest of the system
+ * is still bringing the new network up, and services that probe the
+ * interface state at that moment (such as the mDNS socket provider) give up
+ * on the network. Hold such requests for gBtmHoldAfterAssocMs and indicate
+ * them afterwards, so that the steering still happens, just later.
+ */
+void hdd_btm_hold_arm(hdd_adapter_t *pAdapter)
+{
+	hdd_context_t *pHddCtx = WLAN_HDD_GET_CTX(pAdapter);
+	u32 hold_ms = pHddCtx->cfg_ini->btmHoldAfterAssocMs;
+
+	if (!hold_ms || pAdapter->device_mode != WLAN_HDD_INFRA_STATION)
+		return;
+
+	spin_lock_bh(&pAdapter->btm_hold_lock);
+	pAdapter->btm_hold_until = jiffies + msecs_to_jiffies(hold_ms);
+	pAdapter->btm_hold_armed = true;
+	spin_unlock_bh(&pAdapter->btm_hold_lock);
+}
+
+/**
+ * hdd_btm_hold_flush() - stop holding and drop any held BTM request
+ * @pAdapter: HDD adapter
+ * @sync: wait for a running indication to finish
+ */
+void hdd_btm_hold_flush(hdd_adapter_t *pAdapter, bool sync)
+{
+	spin_lock_bh(&pAdapter->btm_hold_lock);
+	pAdapter->btm_hold_armed = false;
+	kfree(pAdapter->btm_hold_frame);
+	pAdapter->btm_hold_frame = NULL;
+	spin_unlock_bh(&pAdapter->btm_hold_lock);
+
+	if (sync)
+		cancel_delayed_work_sync(&pAdapter->btm_hold_work);
+	else
+		cancel_delayed_work(&pAdapter->btm_hold_work);
+}
+
+/* Returns true if the frame was taken over by the BTM request hold */
+static bool hdd_btm_hold_frame(hdd_adapter_t *pAdapter, u8 *frame, u32 len,
+			       u16 freq, s8 rssi, u32 flags)
+{
+	unsigned long delay;
+	u8 *copy;
+
+	if (pAdapter->device_mode != WLAN_HDD_INFRA_STATION ||
+	    len <= WLAN_HDD_BTM_DISASSOC_TIMER_OFFSET + 1 ||
+	    frame[WLAN_HDD_PUBLIC_ACTION_FRAME_OFFSET] != SIR_MAC_ACTION_WNM ||
+	    frame[WLAN_HDD_PUBLIC_ACTION_FRAME_OFFSET + 1] !=
+	    SIR_MAC_WNM_BSS_TM_REQUEST)
+		return false;
+
+	/*
+	 * The AP is about to drop the link, so act on the request now. Some
+	 * APs (hostapd among them) also start a disassociation countdown for
+	 * any nonzero Disassociation Timer, with or without the Disassociation
+	 * Imminent bit, so treat a running timer the same way. An older held
+	 * request is superseded by this one.
+	 */
+	if ((frame[WLAN_HDD_BTM_REQ_MODE_OFFSET] &
+	     WLAN_HDD_BTM_REQ_MODE_LEAVING) ||
+	    get_unaligned_le16(&frame[WLAN_HDD_BTM_DISASSOC_TIMER_OFFSET])) {
+		spin_lock_bh(&pAdapter->btm_hold_lock);
+		kfree(pAdapter->btm_hold_frame);
+		pAdapter->btm_hold_frame = NULL;
+		spin_unlock_bh(&pAdapter->btm_hold_lock);
+		return false;
+	}
+
+	copy = kmemdup(frame, len, GFP_ATOMIC);
+	if (!copy)
+		return false;
+
+	spin_lock_bh(&pAdapter->btm_hold_lock);
+	if (!pAdapter->btm_hold_armed ||
+	    !time_before(jiffies, pAdapter->btm_hold_until)) {
+		pAdapter->btm_hold_armed = false;
+		spin_unlock_bh(&pAdapter->btm_hold_lock);
+		kfree(copy);
+		return false;
+	}
+	delay = pAdapter->btm_hold_until - jiffies;
+	/* Only the latest request is answered */
+	kfree(pAdapter->btm_hold_frame);
+	pAdapter->btm_hold_frame = copy;
+	pAdapter->btm_hold_len = len;
+	pAdapter->btm_hold_freq = freq;
+	pAdapter->btm_hold_rssi = rssi;
+	pAdapter->btm_hold_flags = flags;
+	spin_unlock_bh(&pAdapter->btm_hold_lock);
+
+	mod_delayed_work(system_wq, &pAdapter->btm_hold_work, delay);
+	hddLog(VOS_TRACE_LEVEL_INFO, FL("Hold BTM request for %u ms"),
+	       jiffies_to_msecs(delay));
+	return true;
+}
+
 void __hdd_indicate_mgmt_frame(hdd_adapter_t *pAdapter,
                             tANI_U32 nFrameLength,
                             tANI_U8* pbFrames,
@@ -3029,6 +3186,12 @@ void __hdd_indicate_mgmt_frame(hdd_adapter_t *pAdapter,
     if (wlan_hdd_cfg80211_convert_rxmgmt_flags(rx_flags, &nl80211_flag))
         hddLog(LOG1, "Failed to convert RXMGMT flags :0x%x to nl80211 format",
                rx_flags);
+    if (WLAN_HDD_GET_TYPE_FRM_FC(pbFrames[0]) == SIR_MAC_MGMT_FRAME &&
+        WLAN_HDD_GET_SUBTYPE_FRM_FC(pbFrames[0]) == SIR_MAC_MGMT_ACTION &&
+        hdd_btm_hold_frame(pAdapter, pbFrames, nFrameLength, freq, rxRssi,
+                           NL80211_RXMGMT_FLAG_ANSWERED | nl80211_flag))
+        return;
+
     //Indicate Frame Over Normal Interface
     hddLog( LOG1, FL("Indicate Frame over NL80211 Interface"));
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(3,18,0))

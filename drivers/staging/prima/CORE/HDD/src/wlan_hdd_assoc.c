@@ -1726,6 +1726,7 @@ static eHalStatus hdd_DisConnectHandler( hdd_adapter_t *pAdapter, tCsrRoamInfo *
     hddLog(VOS_TRACE_LEVEL_INFO, FL("Disabling queues"));
     netif_tx_disable(dev);
     netif_carrier_off(dev);
+    hdd_btm_hold_flush(pAdapter, false);
     //TxTimeoutCount need to reset in case of disconnect handler
     pAdapter->hdd_stats.hddTxRxStats.continuousTxTimeoutCount = 0;
 
@@ -2380,6 +2381,7 @@ static eHalStatus hdd_AssociationCompletionHandler( hdd_adapter_t *pAdapter, tCs
                    "%s: Set HDD connState to eConnectionState_Associated",
                    __func__);
              hdd_connSetConnectionState( pHddStaCtx, eConnectionState_Associated );
+             hdd_btm_hold_arm(pAdapter);
         }
 
         pAdapter->maxRateFlags = pRoamInfo->maxRateFlags;

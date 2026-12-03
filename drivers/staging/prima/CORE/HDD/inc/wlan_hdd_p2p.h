@@ -49,6 +49,10 @@
 #define WLAN_HDD_GET_TYPE_FRM_FC(__fc__)         (((__fc__) & 0x0F) >> 2)
 #define WLAN_HDD_GET_SUBTYPE_FRM_FC(__fc__)      (((__fc__) & 0xF0) >> 4)
 #define WLAN_HDD_80211_FRM_DA_OFFSET             4
+
+void hdd_btm_hold_init(hdd_adapter_t *pAdapter);
+void hdd_btm_hold_arm(hdd_adapter_t *pAdapter);
+void hdd_btm_hold_flush(hdd_adapter_t *pAdapter, bool sync);
 #define P2P_WILDCARD_SSID_LEN                    7
 #define P2P_WILDCARD_SSID                        "DIRECT-"
 #define ACTION_FRAME_RSP_WAIT 500
