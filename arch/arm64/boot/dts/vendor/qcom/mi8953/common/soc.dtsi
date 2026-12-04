@@ -35,6 +35,44 @@
 	quiet-therm-step {
 		status = "disabled";
 	};
+
+	/* Named as thermal-engine expects the case thermistor */
+	case_therm {
+		polling-delay-passive = <0>;
+		polling-delay = <10000>;
+		thermal-sensors = <&pm8953_adc_tm_iio VADC_P_MUX4_1_1>;
+		thermal-governor = "user_space";
+
+		trips {
+			active-config0 {
+				temperature = <65000>;
+				hysteresis = <1000>;
+				type = "passive";
+			};
+		};
+	};
+};
+
+/* pm8953.dtsi */
+&pm8953_vadc {
+	/*
+	 * MPP4 has a 100k NTC to the case. The channel table only knows it as
+	 * a raw voltage. This must stay the last child, since the scaling
+	 * override leaks into the children parsed after it.
+	 */
+	case_therm {
+		qcom,scale-fn-type = <ADC_SCALE_THERM_100K_PULLUP>;
+	};
+};
+
+&pm8953_adc_tm_iio {
+	io-channels = <&pm8953_vadc VADC_LR_MUX3_BUF_XO_THERM>,
+		      <&pm8953_vadc VADC_P_MUX4_1_1>;
+
+	case_therm {
+		reg = <VADC_P_MUX4_1_1>;
+		label = "case_therm";
+	};
 };
 
 &soc {
